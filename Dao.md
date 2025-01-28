@@ -68,7 +68,7 @@ use sysaengine\dao;
 $imaginaria = new dao(
     'public',                      // Schema
     'imaginaria',                  // Nome da tabela
-    ['descricao' => 'Jaspion'],    // Nenhuma propriedade é necessária neste caso
+    ['descricao' => 'Jaspion'],    // propriedade a ser injetada no where
     true                           // Where automático
 );
 
@@ -102,7 +102,7 @@ use sysaengine\dao;
 $imaginaria = new dao(
     'public',                     // Schema
     'imaginaria',                 // Nome da tabela
-    ['descricao' => 'Jaspion'],   // Nenhuma propriedade é necessária
+    ['descricao' => 'Jaspion'],   // Propriedade a ser injetada no where
     true                          // Where automático
 );
 
@@ -135,7 +135,7 @@ use sysaengine\dao;
 $imaginaria = new dao(
     'public',                     // Schema
     'imaginaria',                 // Nome da tabela
-    ['descricao' => 'Jaspion'],   // Nenhuma propriedade é necessária
+    ['descricao' => 'Jaspion'],   // Propriedade a ser inejtada no where
     true                          // Where automático
 );
 
@@ -171,8 +171,7 @@ $imaginaria = new dao(
     [
          'status' => false,
          'descricao' => 'Jaspion'
-    ],                       // Nenhuma propriedade é necessária
-    true                     // Where automático
+    ]                       // propriedade a ser injetada no where
 );
 
 // Obtendo o statement do select
@@ -184,6 +183,79 @@ $imaginaria->update('status = ?', 'descricao = ?');
 1. O método `update` retorna o *statement* ou false se o update falhar.
 2. No exemplo acima, o update alterar o status pra false onde a descrição for Jaspion
 
+---
+
 ## Insert
+Outra novidade é a possibilidade de fazer insert sem o uso do conceito de upsert.
+
+```php
+require_once __DIR__ . '/library/amaengine/amaengine.class.php';
+
+use sysaengine\dao;
+
+// Instanciando a classe para a tabela imaginária
+$imaginaria = new dao(
+    'public',                // Schema
+    'imaginaria',            // Nome da tabela
+    [
+         'status' => true,
+         'descricao' => 'Jiraya'
+    ]                      // propriedade a ser injetada no where
+);
+
+// Obtendo o statement do select
+$imaginaria->insert();
+```
+
+### Explicação do Código
+
+1. O método `insert` retorna o *statement* ou false se o insert falhar.
+2. No exemplo acima, insere um novo registro com o Status true pra série Jiraya
+
+---
 
 ## Upsert - Save
+O save agora utiliza somente a primary key como validação, para fazer insert ou update se faz necessário o preenchimento de toda a primary key
+para update, ou deixar a primary key incomplete ou inexistente para insert.
+
+### Exemplo atualizando o status para false da série Jiraya
+
+```php
+require_once __DIR__ . '/library/amaengine/amaengine.class.php';
+
+use sysaengine\dao;
+
+// Instanciando a classe para a tabela imaginária
+$imaginaria = new dao(
+    'public',                // Schema
+    'imaginaria',            // Nome da tabela
+    [
+         'status' =>    false,
+         'descricao' => 'Jiraya',
+         'id' => 2
+    ]                       // propriedade a ser injetada no where
+);
+
+// Obtendo o statement do select
+$imaginaria->save();
+```
+
+### Exemplo criar um novo registro para a série Power Rangers com o status true
+```php
+require_once __DIR__ . '/library/amaengine/amaengine.class.php';
+
+use sysaengine\dao;
+
+// Instanciando a classe para a tabela imaginária
+$imaginaria = new dao(
+    'public',                // Schema
+    'imaginaria',            // Nome da tabela
+    [
+         'status' =>    true,
+         'descricao' => 'Power Rangers
+    ]                       // propriedade a ser injetada no where                 
+);
+
+// Obtendo o statement do select
+$imaginaria->save();
+```
