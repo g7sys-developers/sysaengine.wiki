@@ -2,10 +2,6 @@
 
 A versão inicial do sistema foi desenvolvida com base nos conceitos de DAO (Data Access Object) e VO (Value Object), o que resultou em sua ampla utilização no projeto. Com o passar do tempo e a necessidade de evolução, estamos implementando melhorias para aprimorar o sistema, mantendo compatibilidade com a abordagem original. Essa evolução, chamada de "DAO 2.0", busca trazer modernização sem a necessidade de uma reformulação completa.
 
-Aqui está uma versão reescrita e organizada para o GitHub Wiki:
-
----
-
 # Instanciando a Classe
 
 O sistema DAO foi desenvolvido com base no antigo **AmaEngine** para o sistema atual. Em vez de utilizar o autoload na pasta `vendor`, o AmaEngine é responsável por gerenciar o carregamento dos pacotes do projeto. 
@@ -55,6 +51,139 @@ var_dump($resultados);
 
 Esse exemplo mostra como integrar a classe DAO utilizando o AmaEngine para realizar operações no banco de dados de forma eficiente e estruturada.
 
---- 
+---
 
-Se precisar de mais ajustes, estou à disposição!
+## Contador de Registros
+
+Nesta seção, veremos como utilizar o DAO para contar o número de registros em uma tabela fictícia. Este exemplo demonstra como obter a contagem de registros diretamente do banco de dados.
+
+### Exemplo de Código
+
+```php
+require_once __DIR__ . '/library/amaengine/amaengine.class.php';
+
+use sysaengine\dao;
+
+// Instanciando a classe para a tabela imaginária
+$imaginaria = new dao(
+    'public',                      // Schema
+    'imaginaria',                  // Nome da tabela
+    ['descricao' => 'Jaspion'],    // Nenhuma propriedade é necessária neste caso
+    true                           // Where automático
+);
+
+// Obtendo a contagem de registros
+$totalRegistros = $imaginaria->count('descricao = ? AND ativo');
+
+// Exibindo a contagem de registros
+var_dump($totalRegistros);
+```
+
+### Explicação do Código
+
+1. O método `count` é utilizado para obter o número de registros que correspondem aos critérios do *where*.
+2. No exemplo acima, a contagem será feita com base nos registros em que `descricao = 'Jaspion'` e `ativo = true`.
+3. O segundo parâmetro do método `count` permite passar valores para os *placeholders* no *where*.
+
+---
+
+## Validando se Existe Registro(s)
+
+Aqui, validaremos se há registros na tabela que atendem a uma condição específica. Esse processo é útil para evitar operações desnecessárias quando nenhum registro corresponde ao critério.
+
+### Exemplo de Código
+
+```php
+require_once __DIR__ . '/library/amaengine/amaengine.class.php';
+
+use sysaengine\dao;
+
+// Instanciando a classe para a tabela imaginária
+$imaginaria = new dao(
+    'public',                     // Schema
+    'imaginaria',                 // Nome da tabela
+    ['descricao' => 'Jaspion'],   // Nenhuma propriedade é necessária
+    true                          // Where automático
+);
+
+// Validando se existe registro
+$existeRegistro = $imaginaria->exists('descricao = ?');
+
+// Exibindo o resultado
+var_dump($existeRegistro); // Retorna true ou false
+```
+
+### Explicação do Código
+
+1. O método `exists` verifica se há ao menos um registro que atenda ao critério informado no *where*.
+2. O retorno é um booleano (`true` ou `false`), indicando se o registro existe ou não.
+
+---
+
+## Retornando o Statement do Select
+
+Nesta seção, retornaremos o *statement* de um *select*, permitindo manipular diretamente o resultado da consulta. Isso é útil para casos em que precisamos de mais controle sobre os dados.
+
+### Exemplo de Código
+
+```php
+require_once __DIR__ . '/library/amaengine/amaengine.class.php';
+
+use sysaengine\dao;
+
+// Instanciando a classe para a tabela imaginária
+$imaginaria = new dao(
+    'public',                     // Schema
+    'imaginaria',                 // Nome da tabela
+    ['descricao' => 'Jaspion'],   // Nenhuma propriedade é necessária
+    true                          // Where automático
+);
+
+// Obtendo o statement do select
+$statement = $imaginaria->selectStatement('*', 'descricao = ?');
+
+// Iterando pelos resultados
+while ($linha = $statement->fetch(PDO::FETCH_ASSOC)) {
+    var_dump($linha);
+}
+```
+
+### Explicação do Código
+
+1. O método `selectStatement` retorna o *statement* da consulta, permitindo acesso direto aos métodos do PDO, como `fetch` e `fetchAll`.
+2. No exemplo acima, a consulta seleciona todos os campos onde `descricao = 'Jaspion'`.
+3. A iteração permite trabalhar com cada linha do resultado individualmente.
+
+---
+
+## Update customizado
+Agora é possível fazer updates ao invés de somente utilizar o conceito de upsert.
+
+```php
+require_once __DIR__ . '/library/amaengine/amaengine.class.php';
+
+use sysaengine\dao;
+
+// Instanciando a classe para a tabela imaginária
+$imaginaria = new dao(
+    'public',                // Schema
+    'imaginaria',            // Nome da tabela
+    [
+         'status' => false,
+         'descricao' => 'Jaspion'
+    ],                       // Nenhuma propriedade é necessária
+    true                     // Where automático
+);
+
+// Obtendo o statement do select
+$imaginaria->update('status = ?', 'descricao = ?');
+```
+
+### Explicação do Código
+
+1. O método `update` retorna o *statement* ou false se o update falhar.
+2. No exemplo acima, o update alterar o status pra false onde a descrição for Jaspion
+
+## Insert
+
+## Upsert - Save
